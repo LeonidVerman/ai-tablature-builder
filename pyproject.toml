@@ -1,0 +1,129 @@
+[project]
+name = "aitab-workspace"
+version = "0"
+description = "AI Tablature Builder — workspace root (coordinator, not a shippable package)."
+requires-python = ">=3.11"
+dependencies = [
+    "aitab-core",
+    "aitab-separation",
+    "aitab-guitar-split",
+    "aitab-rhythm",
+    "aitab-beat-madmom",
+    "aitab-tuning",
+    "aitab-transcribe",
+    "aitab-tab",
+    "aitab-score",
+    "aitab-export",
+    "aitab-engine",
+    "aitab-cli",
+]
+
+[tool.uv]
+package = false
+# Dev on Windows, future SaaS on Linux. macOS is not a target; excluding it keeps the universal
+# lock free of darwin-only branches (e.g. tensorflow-macos) that would otherwise break it.
+environments = ["sys_platform == 'win32'", "sys_platform == 'linux'"]
+
+[tool.uv.workspace]
+members = ["packages/*", "apps/*"]
+
+[tool.uv.sources]
+aitab-core = { workspace = true }
+aitab-separation = { workspace = true }
+aitab-guitar-split = { workspace = true }
+aitab-rhythm = { workspace = true }
+aitab-beat-madmom = { workspace = true }
+aitab-tuning = { workspace = true }
+aitab-transcribe = { workspace = true }
+aitab-tab = { workspace = true }
+aitab-score = { workspace = true }
+aitab-export = { workspace = true }
+aitab-engine = { workspace = true }
+aitab-cli = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "import-linter>=2.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["packages/*/src", "apps/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer requires calling Option()/Argument() in parameter defaults — B008 is a false positive.
+"apps/aitab-cli/**" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "apps"]
+pythonpath = []
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = [
+    "packages/aitab-core/src",
+    "packages/aitab-separation/src",
+    "packages/aitab-guitar-split/src",
+    "packages/aitab-rhythm/src",
+    "packages/aitab-beat-madmom/src",
+    "packages/aitab-tuning/src",
+    "packages/aitab-transcribe/src",
+    "packages/aitab-tab/src",
+    "packages/aitab-score/src",
+    "packages/aitab-export/src",
+    "packages/aitab-engine/src",
+    "apps/aitab-cli/src",
+]
+
+# Third-party libraries without type stubs. The wrapper modules around them are thin and
+# validated by round-trip tests, so we accept them as untyped at the boundary.
+[[tool.mypy.overrides]]
+module = [
+    "guitarpro.*", "music21.*", "mido.*", "librosa.*", "basic_pitch.*",
+    "soundfile.*", "pyloudnorm.*", "scipy.*",
+]
+ignore_missing_imports = true
+
+# music21 ships a partial py.typed but leaves most calls unannotated. The MusicXML exporter is
+# a thin, round-trip-tested wrapper, so we allow untyped calls in that module only.
+[[tool.mypy.overrides]]
+module = ["aitab.export.musicxml"]
+disallow_untyped_calls = false
+
+[tool.importlinter]
+root_packages = [
+    "aitab.core", "aitab.separation", "aitab.guitar_split", "aitab.rhythm",
+    "aitab.beat_madmom", "aitab.tuning", "aitab.transcribe", "aitab.tab",
+    "aitab.score", "aitab.export", "aitab.engine", "aitab.cli",
+]
+
+# Contract 1: aitab.core depends on nothing else in aitab.
+[[tool.importlinter.contracts]]
+name = "core is independent"
+type = "forbidden"
+source_modules = ["aitab.core"]
+forbidden_modules = [
+    "aitab.separation", "aitab.guitar_split", "aitab.rhythm", "aitab.beat_madmom",
+    "aitab.tuning", "aitab.transcribe", "aitab.tab", "aitab.score", "aitab.export",
+    "aitab.engine", "aitab.cli",
+]
+
+# Contract 2: no sibling imports between subsystems. Only aitab.engine may fan out,
+# and aitab.cli may import aitab.engine. Everything else may import only aitab.core.
+[[tool.importlinter.contracts]]
+name = "subsystems do not import siblings"
+type = "independence"
+modules = [
+    "aitab.separation", "aitab.guitar_split", "aitab.rhythm", "aitab.beat_madmom",
+    "aitab.tuning", "aitab.transcribe", "aitab.tab", "aitab.score", "aitab.export",
+]

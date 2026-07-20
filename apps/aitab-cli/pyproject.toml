@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aitab-cli"
+version = "0.0.1"
+description = "Part of the AI Tablature Builder engine."
+requires-python = ">=3.11"
+dependencies = [
+    "aitab-engine",
+    "typer>=0.12",
+]
+
+[project.scripts]
+aitab = "aitab.cli.__main__:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aitab"]
+
+[tool.uv.sources]
+aitab-engine = { workspace = true }

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aitab-engine"
+version = "0.0.1"
+description = "Part of the AI Tablature Builder engine."
+requires-python = ">=3.11"
+dependencies = [
+    "aitab-core",
+    "aitab-transcribe",
+    "aitab-rhythm",
+    "aitab-tab",
+    "aitab-score",
+    "aitab-export",
+    "soundfile>=0.12",
+    "pyloudnorm>=0.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aitab"]
+
+[tool.uv.sources]
+aitab-core = { workspace = true }
+aitab-transcribe = { workspace = true }
+aitab-rhythm = { workspace = true }
+aitab-tab = { workspace = true }
+aitab-score = { workspace = true }
+aitab-export = { workspace = true }

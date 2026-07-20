@@ -216,3 +216,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- AI Tablature Builder project-specific ---
+# Engine artifact cache (content-addressed stage outputs)
+.aitab-cache/
+
+# Corpus: copyrighted audio and reference tabs never enter the repo.
+# Only corpus/manifest.yaml (ground-truth descriptions) is committed.
+corpus/audio/
+corpus/tabs/

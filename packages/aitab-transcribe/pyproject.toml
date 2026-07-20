@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aitab-transcribe"
+version = "0.0.1"
+description = "Part of the AI Tablature Builder engine."
+requires-python = ">=3.11"
+dependencies = [
+    "aitab-core",
+    "numpy>=1.26",
+    # Basic Pitch is the default transcription backend. It requires Python 3.11 + TensorFlow;
+    # the workspace pins 3.11 and restricts resolution to win/linux so this locks cleanly.
+    "basic-pitch[onnx]>=0.4",
+    # resampy (a Basic Pitch dependency) imports pkg_resources, which setuptools removed in 81+.
+    "setuptools<81",
+]
+
+[project.entry-points."aitab.transcribers"]
+basic-pitch = "aitab.transcribe.basic_pitch_backend:BasicPitchTranscriber"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aitab"]
+
+[tool.uv.sources]
+aitab-core = { workspace = true }
